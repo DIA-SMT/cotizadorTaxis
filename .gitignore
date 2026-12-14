@@ -42,3 +42,6 @@ yarn-error.log*
 next-env.d.ts
 
 /data/
+
+# Material de presentación (video, lámina y sus fuentes): se genera aparte
+/presentacion/
