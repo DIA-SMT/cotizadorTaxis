@@ -4,6 +4,7 @@ import { AlertTriangle, BadgeCheck, CheckCircle2, ChevronRight, Loader2, Receipt
 import Image from "next/image";
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import BotonTema from "./BotonTema";
 import { useEffect, useState } from "react";
 import type { Lugar } from "@/lib/tipos";
 import { CampoLugar, pedir } from "./Cotizador";
@@ -78,15 +79,16 @@ export default function TaxiQR() {
           <Image src="/marca/isotipo-smt.png" alt="Municipalidad de San Miguel de Tucumán" width={24} height={24} />
         </span>
         <p className="leading-tight">
-          <span className="block text-sm font-semibold text-noche">
+          <span className="block text-sm font-semibold text-tinta">
             tax<span className="text-azul-fuerte">IA</span>
           </span>
           <span className="block text-[9px] font-medium uppercase tracking-[0.18em] text-tinta-3">San Miguel de Tucumán</span>
         </p>
+        <BotonTema className="ml-auto size-10 shadow-none" />
       </header>
 
       {!e ? (
-        <div className="flex items-center gap-2.5 rounded-3xl bg-white p-6 text-sm text-tinta-2">
+        <div className="flex items-center gap-2.5 rounded-3xl bg-papel p-6 text-sm text-tinta-2">
           <Loader2 className="size-4 animate-spin text-azul" /> Consultando el padrón…
         </div>
       ) : (
@@ -134,12 +136,12 @@ export default function TaxiQR() {
         <ChevronRight className="size-5 text-amarillo" />
       </Link>
 
-      <section className="rounded-3xl border border-borde bg-white">
+      <section className="rounded-3xl border border-borde bg-papel">
         <button type="button" onClick={() => setAbierto((v) => !v)} aria-expanded={abierto} className="flex w-full items-center justify-between px-5 py-4 text-left">
           <span className="flex items-center gap-3">
             <Receipt className="size-5 text-azul-fuerte" />
             <span>
-              <span className="block font-semibold text-noche">¿Te cobraron de más?</span>
+              <span className="block font-semibold text-tinta">¿Te cobraron de más?</span>
               <span className="block text-xs text-tinta-3">Compará lo que pagaste con el precio estimado</span>
             </span>
           </span>
@@ -152,9 +154,9 @@ export default function TaxiQR() {
               <>
                 <CampoLugar cual="origen" valor={origen} activo={activo === "origen" && !origen} onActivar={() => setActivo("origen")} onElegir={(l) => { setOrigen(l); setActivo("destino"); }} onLimpiar={() => setOrigen(null)} />
                 <CampoLugar cual="destino" valor={destino} activo={activo === "destino" && !destino} onActivar={() => setActivo("destino")} onElegir={setDestino} onLimpiar={() => setDestino(null)} />
-                <label className="block rounded-2xl border border-borde bg-white px-3.5 py-2.5">
+                <label className="block rounded-2xl border border-borde bg-papel px-3.5 py-2.5">
                   <span className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-tinta-3">¿Cuánto te cobraron?</span>
-                  <span className="flex items-center gap-1 font-mono text-lg font-bold text-noche">
+                  <span className="flex items-center gap-1 font-mono text-lg font-bold text-tinta">
                     $
                     <input inputMode="numeric" value={monto} onChange={(ev) => setMonto(ev.target.value.replace(/\D/g, "").slice(0, 7))} placeholder="0" className="w-full bg-transparent outline-none placeholder:text-tinta-3/50" />
                   </span>
@@ -166,7 +168,7 @@ export default function TaxiQR() {
             )}
 
             {error && (
-              <p role="alert" className="rounded-2xl border border-[#e8590c]/25 bg-[#e8590c]/8 px-3.5 py-2.5 text-sm text-[#9a3a06]">
+              <p role="alert" className="rounded-2xl border border-[#e8590c]/25 bg-[#e8590c]/8 px-3.5 py-2.5 text-sm text-aviso">
                 {error}
               </p>
             )}
@@ -178,22 +180,22 @@ export default function TaxiQR() {
                 </p>
                 <div className="grid grid-cols-2 gap-2 text-center">
                   <div className="rounded-2xl bg-crema p-3">
-                    <p className="font-mono text-xl font-bold text-noche">{pesos(cobrado)}</p>
+                    <p className="font-mono text-xl font-bold text-tinta">{pesos(cobrado)}</p>
                     <p className="text-[10px] uppercase tracking-wider text-tinta-3">Te cobraron</p>
                   </div>
                   <div className="rounded-2xl bg-crema p-3">
-                    <p className="font-mono text-xl font-bold text-noche">{pesos(res.estimado)}</p>
+                    <p className="font-mono text-xl font-bold text-tinta">{pesos(res.estimado)}</p>
                     <p className="text-[10px] uppercase tracking-wider text-tinta-3">Estimado (hasta {pesos(res.maximo)})</p>
                   </div>
                 </div>
 
                 {res.veredicto === "normal" ? (
-                  <p className="flex items-start gap-2.5 rounded-2xl bg-[#15803d]/10 px-3.5 py-3 text-sm text-[#14532d]">
+                  <p className="flex items-start gap-2.5 rounded-2xl bg-[#15803d]/10 px-3.5 py-3 text-sm text-bien">
                     <CheckCircle2 className="mt-0.5 size-4 shrink-0" />
                     Está dentro de lo esperable para ese recorrido.
                   </p>
                 ) : res.reporte ? (
-                  <p className="flex items-start gap-2.5 rounded-2xl bg-[#15803d]/10 px-3.5 py-3 text-sm text-[#14532d]">
+                  <p className="flex items-start gap-2.5 rounded-2xl bg-[#15803d]/10 px-3.5 py-3 text-sm text-bien">
                     <CheckCircle2 className="mt-0.5 size-4 shrink-0" />
                     <span>
                       Reporte <strong className="font-mono">#{res.reporte}</strong> enviado a Movilidad Urbana. Es anónimo y ayuda a orientar los controles. Gracias.
@@ -201,7 +203,7 @@ export default function TaxiQR() {
                   </p>
                 ) : (
                   <>
-                    <p className="flex items-start gap-2.5 rounded-2xl bg-[#c2410c]/10 px-3.5 py-3 text-sm text-[#7c2d12]">
+                    <p className="flex items-start gap-2.5 rounded-2xl bg-[#c2410c]/10 px-3.5 py-3 text-sm text-aviso">
                       <AlertTriangle className="mt-0.5 size-4 shrink-0" />
                       <span>
                         Pagaste <strong>{pesos(res.diferencia)}</strong> más que el máximo estimado ({res.porcentaje} % sobre el precio típico). Puede haber una explicación (esperas largas, desvíos, cortes), pero {res.veredicto === "muy_alto" ? "la diferencia es grande" : "está por encima de lo habitual"}.
@@ -209,7 +211,7 @@ export default function TaxiQR() {
                     </p>
                     <label className="block text-xs text-tinta-2">
                       ¿Querés contar algo más? (opcional)
-                      <textarea value={comentario} onChange={(ev) => setComentario(ev.target.value)} maxLength={400} rows={2} placeholder="Ej.: no encendió el reloj" className="mt-1 w-full rounded-2xl border border-borde bg-white px-3.5 py-2.5 text-sm text-tinta outline-none focus:border-azul" />
+                      <textarea value={comentario} onChange={(ev) => setComentario(ev.target.value)} maxLength={400} rows={2} placeholder="Ej.: no encendió el reloj" className="mt-1 w-full rounded-2xl border border-borde bg-papel px-3.5 py-2.5 text-sm text-tinta outline-none focus:border-azul" />
                     </label>
                     <p className="text-[11px] text-tinta-3">No escribas datos personales tuyos ni de otras personas. El reporte es anónimo.</p>
                     <button type="button" onClick={() => comparar(true)} disabled={!!cargando} className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-noche px-4 py-3 text-sm font-semibold text-white disabled:opacity-40">

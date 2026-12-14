@@ -39,7 +39,7 @@ export default function AficheQR() {
   if (!punto) return null;
 
   return (
-    <div className="min-h-dvh bg-crema-2 py-6 print:bg-white print:py-0">
+    <div className="tema-claro min-h-dvh bg-crema-2 py-6 print:bg-white print:py-0">
       <div className="no-imprimir mx-auto mb-4 flex w-[210mm] max-w-full items-center justify-between px-4">
         <Link href="/panel" className="text-sm font-medium text-azul-fuerte hover:underline">
           ← Volver al panel

@@ -201,7 +201,7 @@ export default function Panel() {
   const pastilla = (activa: boolean) => `rounded-full px-3 py-1.5 text-xs font-semibold transition ${activa ? "bg-amarillo text-noche" : "bg-white/6 text-white/75 hover:bg-white/12"}`;
 
   return (
-    <div className="min-h-dvh bg-noche text-white">
+    <div className="tema-claro min-h-dvh bg-noche text-white">
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-white/8 px-4 py-3 md:px-6">
         <div className="flex items-center gap-3">
           <Image src="/marca/isotipo-smt-blanco.png" alt="Municipalidad de San Miguel de Tucumán" width={30} height={30} />

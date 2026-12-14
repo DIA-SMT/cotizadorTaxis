@@ -1,10 +1,15 @@
 @import "tailwindcss";
 
 /* Paleta de marca SMT (la misma de CIMBA) + superficies del Mercado del Norte. */
+@custom-variant oscuro (&:where([data-tema="oscuro"], [data-tema="oscuro"] *):not(:where(.tema-claro, .tema-claro *)));
+
 @theme inline {
   --font-sans: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jbmono), ui-monospace, monospace;
+}
 
+/* Sin "inline": cada color es una variable, y el tema oscuro solo cambia las de superficie y texto. */
+@theme {
   --color-azul: #0066ff;
   --color-azul-fuerte: #0455cc;
   --color-celeste: #2eb1ff;
@@ -14,11 +19,52 @@
   --color-noche-3: #132748;
   --color-crema: #fbf8f1;
   --color-crema-2: #f3eee2;
+  --color-papel: #ffffff;
   --color-tinta: #16202e;
   --color-tinta-2: #4a5a72;
   --color-tinta-3: #66758d;
   --color-borde: #e3dccb;
   --color-niebla: #8fa3bf;
+  --color-aviso: #9a3a06;
+  --color-bien: #14532d;
+  --color-mal: #8f1d14;
+}
+
+html[data-tema="oscuro"] {
+  color-scheme: dark;
+  --color-azul: #3d8bff;
+  --color-azul-fuerte: #8cc0ff;
+  --color-crema: #0a1a38;
+  --color-crema-2: #030e24;
+  --color-papel: #132748;
+  --color-tinta: #eef3fa;
+  --color-tinta-2: #bcc8da;
+  --color-tinta-3: #8fa3bf;
+  --color-borde: #263b60;
+  --color-aviso: #ffb38a;
+  --color-bien: #8ce5ab;
+  --color-mal: #ffaaa3;
+}
+html[data-tema="oscuro"] input[type="time"] {
+  color-scheme: dark;
+}
+
+/* Panel, afiches y calcos tienen su propio diseño (y se imprimen): no siguen el tema. */
+.tema-claro {
+  color-scheme: light;
+  --color-azul: #0066ff;
+  --color-azul-fuerte: #0455cc;
+  --color-crema: #fbf8f1;
+  --color-crema-2: #f3eee2;
+  --color-papel: #ffffff;
+  --color-tinta: #16202e;
+  --color-tinta-2: #4a5a72;
+  --color-tinta-3: #66758d;
+  --color-borde: #e3dccb;
+  --color-aviso: #9a3a06;
+  --color-bien: #14532d;
+  --color-mal: #8f1d14;
+  color: var(--color-tinta);
 }
 
 html,
@@ -120,6 +166,21 @@ body {
   }
 }
 
+/* Onda alrededor del micrófono mientras graba */
+.pulso-voz {
+  animation: pulso-voz 1.2s ease-out infinite;
+}
+@keyframes pulso-voz {
+  from {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+
 @keyframes aparecer {
   from {
     opacity: 0;
@@ -132,6 +193,7 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .aparecer,
+  .pulso-voz,
   .calle-cargando > span {
     animation: none;
   }

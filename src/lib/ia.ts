@@ -96,6 +96,64 @@ export async function interpretarViaje(texto: string, origenQR?: string): Promis
   return { ...interpretarConReglas(frase), via: "reglas" };
 }
 
+// Modelos que escuchan audio. Sin "reasoning": con respuestas tan cortas solo agrega demora.
+const MODELOS_AUDIO = ["google/gemini-3.5-flash-lite", "google/gemini-3.8-flash"];
+
+/** Lo mismo que interpretarViaje, pero a partir de un audio (WAV en base64). Devuelve también lo que se entendió. */
+export async function interpretarAudio(wavBase64: string, origenQR?: string): Promise<(ViajeInterpretado & { transcripcion: string }) | null> {
+  const clave = process.env.OPENROUTER_API_KEY;
+  if (!clave) return null;
+  const sistema =
+    SISTEMA_INTERPRETE.replace("Recibís una frase de una persona", "Recibís un audio de una persona").replace(
+      '{"origen": string|null, "destino": string|null, "hora": "HH:mm"|null}',
+      '{"transcripcion": string, "origen": string|null, "destino": string|null, "hora": "HH:mm"|null}',
+    ) + '\n- "transcripcion": lo que dijo la persona, textual. Si no se entiende o no hay voz, transcripcion = "" y el resto null.';
+  for (const modelo of MODELOS_AUDIO) {
+    const control = new AbortController();
+    const reloj = setTimeout(() => control.abort(), 20_000);
+    try {
+      const r = await fetch(OPENROUTER_URL, {
+        method: "POST",
+        signal: control.signal,
+        headers: { Authorization: `Bearer ${clave}`, "Content-Type": "application/json", "X-Title": "taxIA" },
+        body: JSON.stringify({
+          model: modelo,
+          temperature: 0,
+          max_tokens: 300,
+          response_format: { type: "json_object" },
+          messages: [
+            { role: "system", content: sistema },
+            {
+              role: "user",
+              content: [
+                ...(origenQR ? [{ type: "text", text: `(La persona está parada en: ${origenQR})` }] : []),
+                { type: "input_audio", input_audio: { data: wavBase64, format: "wav" } },
+              ],
+            },
+          ],
+        }),
+      });
+      if (!r.ok) {
+        console.error(`taxIA IA (audio): ${modelo} respondió ${r.status}.`);
+        if (r.status === 401 || r.status === 402) return null;
+        continue;
+      }
+      const j = (await r.json()) as { choices?: { message?: { content?: string | null } }[] };
+      const crudo = j.choices?.[0]?.message?.content?.trim();
+      if (!crudo) continue;
+      const d = JSON.parse(crudo.replace(/^```(?:json)?|```$/g, "").trim()) as Record<string, unknown>;
+      const t = (v: unknown, max = 120) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null);
+      const hora = t(d.hora);
+      return { transcripcion: t(d.transcripcion, 300) ?? "", origen: t(d.origen), destino: t(d.destino), hora: hora && /^\d{1,2}:\d{2}$/.test(hora) ? hora : null, via: "ia" };
+    } catch (e) {
+      console.error(`taxIA IA (audio): ${modelo} falló.`, e instanceof Error ? e.message : e);
+    } finally {
+      clearTimeout(reloj);
+    }
+  }
+  return null;
+}
+
 export function interpretarConReglas(frase: string): Omit<ViajeInterpretado, "via"> {
   let s = " " + frase.replace(/[¿?¡!.]/g, " ").replace(/\s+/g, " ").trim() + " ";
   let hora: string | null = null;
