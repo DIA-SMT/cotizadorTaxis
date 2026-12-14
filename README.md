@@ -66,3 +66,4 @@ El anexo no trae coordenadas: se calcularon cruzando las dos calles en OpenStree
 
 - La opción principal del cotizador es contarle el viaje a la IA, escrito o hablado (botón del micrófono). El navegador graba hasta 15 segundos, lo pasa a WAV mono de 16 kHz y lo envía a `/api/interpretar` como `{ audio }`; un modelo con entrada de audio (`MODELOS_AUDIO` en `src/lib/ia.ts`) devuelve la transcripción, el origen, el destino y la hora. El audio no se guarda. Cargar origen y destino a mano queda como alternativa.
 - El tema (claro u oscuro) sigue al del dispositivo y se puede cambiar con el botón de la luna o el sol; la elección se recuerda en el navegador. El panel, los afiches y los calcos no cambian de tema.
+- **Nombres de calles**: el botón «Aa» del mapa los muestra u oculta (mismo filtro que CIMBA). Cuando están visibles, se leen desde más lejos y con más contraste que en el estilo original. La elección se recuerda en el navegador.

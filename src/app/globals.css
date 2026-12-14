@@ -114,6 +114,46 @@ body {
   cursor: pointer;
 }
 
+/* Filtro "Nombres de calles" (como en CIMBA): debajo de los botones de zoom del mapa. */
+.filtro-calles {
+  position: absolute;
+  top: 80px;
+  right: 10px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 29px;
+  padding: 0 8px;
+  border-radius: 4px;
+  background: #fff;
+  color: #66758d;
+  font: 600 11px/1 var(--font-sans);
+  box-shadow: 0 0 0 2px rgb(0 0 0 / 0.1);
+  cursor: pointer;
+}
+.filtro-calles > span:first-child {
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: line-through;
+}
+.filtro-calles.activo {
+  background: #030e24;
+  color: #fff;
+}
+.filtro-calles.activo > span:first-child {
+  color: #f4dc00;
+  text-decoration: none;
+}
+.filtro-calles-texto {
+  display: none;
+}
+@media (min-width: 768px) {
+  .filtro-calles-texto {
+    display: inline;
+  }
+}
+
 .marca-auto {
   pointer-events: none;
   filter: drop-shadow(0 3px 5px rgb(3 14 36 / 0.45));

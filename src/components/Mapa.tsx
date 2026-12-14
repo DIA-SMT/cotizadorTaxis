@@ -4,7 +4,7 @@ import maplibregl, { type GeoJSONSource, type Map as TMapa, type Marker as TMarc
 
 const { LngLatBounds, Map: MapaGL, Marker, NavigationControl } = maplibregl;
 import "maplibre-gl/dist/maplibre-gl.css";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { CIUDAD } from "@/config/ciudad";
 import type { Coord } from "@/lib/tipos";
 
@@ -46,6 +46,38 @@ const AUTO_SVG = `<svg viewBox="0 0 24 40" width="29" height="48" aria-hidden="t
   <rect x="8.2" y="20" width="7.6" height="4.6" rx="1.2" fill="#f4dc00" stroke="#111" stroke-width="1"/>
 </svg>`;
 
+/**
+ * Nombres de calles legibles desde más lejos (mismo criterio que CIMBA): los estilos de CARTO
+ * esconden el nombre de las calles comunes hasta zoom 16 y lo pintan muy tenue. Se adelantan
+ * los zooms y se sube el contraste sobre las capas que ya trae el estilo.
+ */
+const nombresDeCalles = (oscuro: boolean) =>
+  oscuro
+    ? [
+        { id: "roadname_minor", minzoom: 14.5, size: 10.5, color: "#b9c6d8" },
+        { id: "roadname_sec", minzoom: 13.5, size: 11, color: "#c8d4e4" },
+        { id: "roadname_pri", minzoom: 12.5, size: 11.5, color: "#d6e0ee" },
+        { id: "roadname_major", minzoom: 11.5, size: 12, color: "#e2eaf5" },
+      ]
+    : [
+        { id: "roadname_minor", minzoom: 14.5, size: 10.5, color: "#5b6b7d" },
+        { id: "roadname_sec", minzoom: 13.5, size: 11, color: "#4d5c6e" },
+        { id: "roadname_pri", minzoom: 12.5, size: 11.5, color: "#41505f" },
+        { id: "roadname_major", minzoom: 11.5, size: 12, color: "#36434f" },
+      ];
+const CLAVE_CALLES = "taxia-calles";
+const leerCalles = () => {
+  try {
+    return localStorage.getItem(CLAVE_CALLES) !== "no";
+  } catch {
+    return true;
+  }
+};
+const suscribirCalles = (aviso: () => void) => {
+  window.addEventListener(CLAVE_CALLES, aviso);
+  return () => window.removeEventListener(CLAVE_CALLES, aviso);
+};
+
 const VACIO: GeoJSON.FeatureCollection = { type: "FeatureCollection", features: [] };
 
 export default function Mapa({ tema = "claro", origen, destino, ruta, calor, marcasQR, paradas, onParada, provisorio, relleno, cursor, onClick, onMarcaQR, className }: Props) {
@@ -57,6 +89,33 @@ export default function Mapa({ tema = "claro", origen, destino, ruta, calor, mar
   const alParada = useRef(onParada);
   const rellenoRef = useRef(relleno);
   const [listo, setListo] = useState(false);
+  // La elección de ver o no los nombres de calles se recuerda en el navegador.
+  const verCalles = useSyncExternalStore(suscribirCalles, leerCalles, () => true);
+  const alternarCalles = () => {
+    try {
+      localStorage.setItem(CLAVE_CALLES, verCalles ? "no" : "si");
+    } catch {
+      /* sin almacenamiento no se puede recordar */
+    }
+    window.dispatchEvent(new Event(CLAVE_CALLES));
+  };
+
+  // Filtro de nombres de calles: los muestra reforzados o los oculta.
+  useEffect(() => {
+    const m = mapa.current;
+    if (!m || !listo) return;
+    const oscuro = tema === "oscuro";
+    for (const c of nombresDeCalles(oscuro)) {
+      if (!m.getLayer(c.id)) continue;
+      m.setLayoutProperty(c.id, "visibility", verCalles ? "visible" : "none");
+      if (!verCalles) continue;
+      m.setLayerZoomRange(c.id, c.minzoom, 24);
+      m.setLayoutProperty(c.id, "text-size", c.size);
+      m.setPaintProperty(c.id, "text-color", c.color);
+      m.setPaintProperty(c.id, "text-halo-color", oscuro ? "#070a10" : "#ffffff");
+      m.setPaintProperty(c.id, "text-halo-width", 1.7);
+    }
+  }, [verCalles, tema, listo]);
 
   useEffect(() => {
     alClic.current = onClick;
@@ -248,6 +307,17 @@ export default function Mapa({ tema = "claro", origen, destino, ruta, calor, mar
   return (
     <div className={className}>
       <div ref={caja} className="size-full" />
+      <button
+        type="button"
+        onClick={alternarCalles}
+        aria-pressed={verCalles}
+        aria-label={verCalles ? "Ocultar los nombres de las calles" : "Mostrar los nombres de las calles"}
+        title={verCalles ? "Ocultar los nombres de las calles" : "Mostrar los nombres de las calles"}
+        className={`filtro-calles ${verCalles ? "activo" : ""}`}
+      >
+        <span aria-hidden="true">Aa</span>
+        <span className="filtro-calles-texto">Nombres de calles</span>
+      </button>
     </div>
   );
 }
