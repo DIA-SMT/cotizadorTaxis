@@ -15,6 +15,7 @@ const ESTILOS = {
 };
 
 export type MarcaQR = Coord & { codigo: string; nombre: string };
+export type MarcaParada = Coord & { codigo: string; nombre: string; unidades: number };
 type Relleno = { top: number; bottom: number; left: number; right: number };
 
 type Props = {
@@ -24,6 +25,8 @@ type Props = {
   ruta?: GeoJSON.LineString | null;
   calor?: GeoJSON.FeatureCollection | null;
   marcasQR?: MarcaQR[];
+  paradas?: MarcaParada[];
+  onParada?: (codigo: string) => void;
   provisorio?: Coord | null;
   relleno?: Relleno;
   cursor?: string;
@@ -32,20 +35,32 @@ type Props = {
   className?: string;
 };
 
+// Taxi visto desde arriba, apuntando al norte: el marcador lo gira según el rumbo del recorrido.
+const AUTO_SVG = `<svg viewBox="0 0 24 40" width="27" height="45" aria-hidden="true">
+  <rect x="1.5" y="9" width="3" height="7" rx="1.5" fill="#030e24"/><rect x="19.5" y="9" width="3" height="7" rx="1.5" fill="#030e24"/>
+  <rect x="1.5" y="25" width="3" height="7" rx="1.5" fill="#030e24"/><rect x="19.5" y="25" width="3" height="7" rx="1.5" fill="#030e24"/>
+  <rect x="3" y="2" width="18" height="36" rx="7" fill="#f4dc00" stroke="#030e24" stroke-width="2"/>
+  <path d="M6.5 13.5c0-2 2.4-3 5.5-3s5.5 1 5.5 3l-1 4h-9z" fill="#030e24"/>
+  <path d="M7.5 27.5h9l.8 3.2c0 1.3-2.3 2-5.3 2s-5.3-.7-5.3-2z" fill="#030e24"/>
+  <rect x="9" y="19.5" width="6" height="5" rx="1" fill="#fff" stroke="#030e24" stroke-width="1"/>
+</svg>`;
+
 const VACIO: GeoJSON.FeatureCollection = { type: "FeatureCollection", features: [] };
 
-export default function Mapa({ tema = "claro", origen, destino, ruta, calor, marcasQR, provisorio, relleno, cursor, onClick, onMarcaQR, className }: Props) {
+export default function Mapa({ tema = "claro", origen, destino, ruta, calor, marcasQR, paradas, onParada, provisorio, relleno, cursor, onClick, onMarcaQR, className }: Props) {
   const caja = useRef<HTMLDivElement>(null);
   const mapa = useRef<TMapa | null>(null);
   const marcas = useRef<{ origen?: TMarca; destino?: TMarca; provisorio?: TMarca; qr: TMarca[] }>({ qr: [] });
   const alClic = useRef(onClick);
   const alQR = useRef(onMarcaQR);
+  const alParada = useRef(onParada);
   const rellenoRef = useRef(relleno);
   const [listo, setListo] = useState(false);
 
   useEffect(() => {
     alClic.current = onClick;
     alQR.current = onMarcaQR;
+    alParada.current = onParada;
     rellenoRef.current = relleno;
   });
 
@@ -62,7 +77,13 @@ export default function Mapa({ tema = "claro", origen, destino, ruta, calor, mar
       attributionControl: { compact: true },
     });
     m.addControl(new NavigationControl({ showCompass: false }), "top-right");
-    m.on("click", (ev) => alClic.current?.({ lat: ev.lngLat.lat, lng: ev.lngLat.lng }));
+    m.on("click", (ev) => {
+      // Tocar una parada oficial la elige; si no, es un toque libre en el mapa.
+      const caja: [[number, number], [number, number]] = [[ev.point.x - 9, ev.point.y - 9], [ev.point.x + 9, ev.point.y + 9]];
+      const tocada = m.getLayer("paradas") ? m.queryRenderedFeatures(caja, { layers: ["paradas"] })[0] : undefined;
+      if (tocada && alParada.current) alParada.current(String(tocada.properties.codigo));
+      else alClic.current?.({ lat: ev.lngLat.lat, lng: ev.lngLat.lng });
+    });
     m.on("load", () => {
       m.addSource("calor", { type: "geojson", data: VACIO });
       m.addLayer({
@@ -78,6 +99,21 @@ export default function Mapa({ tema = "claro", origen, destino, ruta, calor, mar
           "heatmap-color": ["interpolate", ["linear"], ["heatmap-density"], 0, "rgba(0,102,255,0)", 0.15, "#0b3d91", 0.4, "#0066ff", 0.65, "#2eb1ff", 0.85, "#9ad9ff", 1, "#f2faff"],
         },
       });
+      m.addSource("paradas", { type: "geojson", data: VACIO });
+      m.addLayer({
+        id: "paradas",
+        type: "circle",
+        source: "paradas",
+        minzoom: 12,
+        paint: {
+          "circle-radius": ["interpolate", ["linear"], ["zoom"], 12, 2.5, 14, 5, 16.5, 8],
+          "circle-color": "#f4dc00",
+          "circle-stroke-color": "#030e24",
+          "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 12, 1, 15, 2],
+        },
+      });
+      m.on("mouseenter", "paradas", () => (m.getCanvas().style.cursor = "pointer"));
+      m.on("mouseleave", "paradas", () => (m.getCanvas().style.cursor = ""));
       m.addSource("ruta", { type: "geojson", data: VACIO });
       m.addLayer({ id: "ruta-borde", type: "line", source: "ruta", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#ffffff", "line-width": 9 } });
       m.addLayer({ id: "ruta", type: "line", source: "ruta", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#0066ff", "line-width": 5 } });
@@ -125,6 +161,63 @@ export default function Mapa({ tema = "claro", origen, destino, ruta, calor, mar
       m.easeTo({ center: [origen.lng, origen.lat], zoom: Math.max(m.getZoom(), 14), padding: r, duration: 700 });
     }
   }, [ruta, origen, destino, listo]);
+
+  useEffect(() => {
+    const m = mapa.current;
+    if (!m || !listo) return;
+    (m.getSource("paradas") as GeoJSONSource).setData({
+      type: "FeatureCollection",
+      features: (paradas ?? []).map((p) => ({ type: "Feature", properties: { codigo: p.codigo, nombre: p.nombre, unidades: p.unidades }, geometry: { type: "Point", coordinates: [p.lng, p.lat] } })),
+    });
+  }, [paradas, listo]);
+
+  // Un taxi recorre el viaje cotizado, de origen a destino, y vuelve a empezar.
+  useEffect(() => {
+    const m = mapa.current;
+    if (!m || !listo || !ruta || ruta.coordinates.length < 2) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const pts = ruta.coordinates as [number, number][];
+    const k = Math.cos((pts[0][1] * Math.PI) / 180);
+    const acum = [0];
+    for (let i = 1; i < pts.length; i++) acum.push(acum[i - 1] + Math.hypot((pts[i][0] - pts[i - 1][0]) * k, pts[i][1] - pts[i - 1][1]));
+    const total = acum[acum.length - 1];
+    if (!total) return;
+    const en = (d: number): [number, number] => {
+      const x = Math.min(Math.max(d, 0), total);
+      let i = 1;
+      while (i < pts.length - 1 && acum[i] < x) i++;
+      const tramo = acum[i] - acum[i - 1] || 1;
+      const f = (x - acum[i - 1]) / tramo;
+      return [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * f, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * f];
+    };
+    const el = document.createElement("div");
+    el.className = "marca-auto";
+    el.innerHTML = AUTO_SVG;
+    const marca = new Marker({ element: el, rotationAlignment: "map" }).setLngLat(pts[0]).addTo(m);
+    // Entre 4 y 9 segundos según el largo (total está en grados: 0,01 ≈ 1,1 km).
+    const DURACION = Math.min(9000, Math.max(4000, total * 130000));
+    const PAUSA = 1600;
+    const inicio = performance.now() + 1000; // espera a que el mapa encuadre el recorrido
+    let cuadro = 0;
+    const paso = (ahora: number) => {
+      const t = ahora - inicio;
+      if (t >= 0) {
+        const f = Math.min(1, (t % (DURACION + PAUSA)) / DURACION);
+        const suave = f < 0.5 ? 2 * f * f : 1 - 2 * (1 - f) * (1 - f);
+        const d = suave * total;
+        const a = en(d - total * 0.004);
+        const b = en(d + total * 0.004);
+        marca.setLngLat(en(d));
+        if (a[0] !== b[0] || a[1] !== b[1]) marca.setRotation((Math.atan2((b[0] - a[0]) * k, b[1] - a[1]) * 180) / Math.PI);
+      }
+      cuadro = requestAnimationFrame(paso);
+    };
+    cuadro = requestAnimationFrame(paso);
+    return () => {
+      cancelAnimationFrame(cuadro);
+      marca.remove();
+    };
+  }, [ruta, listo]);
 
   useEffect(() => {
     const m = mapa.current;

@@ -1,4 +1,5 @@
 import "server-only";
+import { paradaMasCercana } from "@/config/paradas";
 import { dentroDelArea } from "@/config/ciudad";
 import { registrarEvento } from "./db";
 import { calcularRuta, distanciaRecta, resolverLugar } from "./geo";
@@ -54,11 +55,14 @@ export async function cotizar(p: {
 
   const km = (ruta.distanciaM / 1000).toLocaleString("es-AR", { maximumFractionDigits: 1 });
   const min = Math.max(1, Math.round(ruta.duracionS / 60));
+  const cerca = paradaMasCercana(origen);
+  const parada = cerca ? { codigo: cerca.codigo, nombre: cerca.nombre, unidades: cerca.unidades, metros: cerca.metros } : null;
   const texto =
     `🚕 De ${origen.nombre} a ${destino.nombre}: ${pesos(tarifa.estimado)} aprox. ` +
     `(entre ${pesos(tarifa.minimo)} y ${pesos(tarifa.maximo)}). ` +
     `Son ${km} km, unos ${min} min${tarifa.nocturna ? ", con tarifa nocturna" : ""}. ` +
     `Es una estimación: el importe final lo marca el reloj taxímetro.` +
+    (parada && parada.metros > 40 ? ` Parada de taxis más cercana: ${parada.nombre}, a ${parada.metros} m.` : "") +
     (tarifa.vigente ? "" : " (Valores de prueba, todavía no oficiales.)");
 
   let id: number | null = null;
@@ -90,6 +94,7 @@ export async function cotizar(p: {
     geometria: ruta.geometria,
     cuando: { iso: fecha.toISOString(), hora: local.hora, etiqueta: local.etiqueta },
     tarifa,
+    parada,
     texto,
   };
 }

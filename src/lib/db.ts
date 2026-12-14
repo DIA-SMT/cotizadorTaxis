@@ -2,6 +2,7 @@ import "server-only";
 import { DatabaseSync } from "node:sqlite";
 import { mkdirSync, readFileSync } from "node:fs";
 import path from "node:path";
+import { PARADAS } from "@/config/paradas";
 import type { Canal, Coord, PuntoQR } from "./tipos";
 
 /**
@@ -20,6 +21,9 @@ export function db(): DatabaseSync {
   mkdirSync(path.dirname(archivo), { recursive: true });
   const d = new DatabaseSync(archivo);
   d.exec(readFileSync(path.join(process.cwd(), "sql", "esquema.sql"), "utf8"));
+  // Cada parada oficial es también un punto QR (códigos P01…P52), sin pisar lo que ya exista.
+  const ins = d.prepare("INSERT OR IGNORE INTO qr_puntos (codigo, nombre, tipo, lat, lng) VALUES (?, ?, 'parada', ?, ?)");
+  for (const p of PARADAS) ins.run(p.codigo, `Parada ${p.nombre}`, p.lat, p.lng);
   g.__taxiDb = d;
   return d;
 }

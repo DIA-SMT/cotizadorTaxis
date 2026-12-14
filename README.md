@@ -55,3 +55,9 @@ La configuración (`.env`) y la base de datos viven en `/srv/taxi/compartido` y 
 - [ ] Límite de pedidos por IP en la API.
 - [ ] Pasar de SQLite a Postgres/PostGIS si se despliega en más de una instancia (todo el acceso está en `src/lib/db.ts` y `src/lib/demanda.ts`).
 - [ ] Definir `NEXT_PUBLIC_BASE_URL` antes de imprimir los QR: la URL queda grabada en el afiche.
+
+## Paradas oficiales
+
+`src/config/paradas.json` tiene las 52 paradas del Anexo 1 «Nómina de paradas de taxis» (228 unidades). Cada una es también un punto QR (`/q/P01` … `/q/P52`), se dibuja en el mapa del cotizador y se usa para informar la parada más cercana al origen de cada cotización (también en el texto que recibe Migue).
+
+El anexo no trae coordenadas: se calcularon cruzando las dos calles en OpenStreetMap y corriendo el punto unos metros hacia la esquina indicada. **Conviene validarlas en la calle antes de imprimir los QR.**

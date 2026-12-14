@@ -27,6 +27,8 @@ export type Cotizacion = {
     vigente: boolean;
     fuente: string;
   };
+  /** Parada oficial más cercana al origen, si hay una a distancia caminable. */
+  parada: { codigo: string; nombre: string; unidades: number; metros: number } | null;
   texto: string;
 };
 

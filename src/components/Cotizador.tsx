@@ -1,5 +1,6 @@
 "use client";
 
+import { PARADAS } from "@/config/paradas";
 import { ArrowUpDown, ChevronDown, Clock, LocateFixed, Loader2, MapPin, Moon, QrCode, Route, Share2, Sparkles, X } from "lucide-react";
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -227,6 +228,13 @@ export default function Cotizador({ qr }: { qr?: string }) {
     }
   };
 
+  const tocarParada = (codigo: string) => {
+    const p = PARADAS.find((x) => x.codigo === codigo);
+    if (!p) return;
+    const cual: Campo = punto ? "destino" : !origen ? "origen" : !destino ? "destino" : activo;
+    elegir(cual, { nombre: `Parada ${p.nombre}`, detalle: `Parada oficial · ${p.unidades} taxis`, lat: p.lat, lng: p.lng, fuente: "mapa" });
+  };
+
   const usarGPS = () => {
     if (!navigator.geolocation) return setError("Tu navegador no permite obtener la ubicación.");
     setCargando("gps");
@@ -308,8 +316,14 @@ export default function Cotizador({ qr }: { qr?: string }) {
         destino={destino}
         ruta={cotizacion?.geometria ?? null}
         onClick={tocarMapa}
+        paradas={PARADAS}
+        onParada={tocarParada}
         relleno={ancho ? { top: 90, bottom: 90, left: 500, right: 90 } : { top: 90, bottom: 420, left: 50, right: 50 }}
       />
+
+      <p className="pointer-events-none absolute bottom-7 right-3 z-10 hidden items-center gap-2 rounded-full bg-white/90 px-3 py-1.5 text-[11px] font-semibold text-tinta shadow md:flex">
+        <span className="size-2.5 rounded-full border-2 border-noche bg-amarillo" /> {PARADAS.length} paradas oficiales de taxi
+      </p>
 
       {/* Marca */}
       <header className="pointer-events-none absolute inset-x-0 top-0 z-10 flex p-3 md:p-5">
@@ -409,7 +423,7 @@ export default function Cotizador({ qr }: { qr?: string }) {
 
           {cargando === "precio" && !cotizacion && (
             <div className="flex items-center gap-2.5 rounded-2xl bg-white px-4 py-5 text-sm text-tinta-2">
-              <Loader2 className="size-4 animate-spin text-azul" /> Calculando el recorrido…
+              <span className="calle-cargando" aria-hidden="true"><span /></span> Calculando el recorrido…
             </div>
           )}
 
@@ -459,6 +473,14 @@ export default function Cotizador({ qr }: { qr?: string }) {
                   </span>
                   <span>{t.transito}</span>
                 </div>
+                {cotizacion.parada && cotizacion.parada.metros > 40 && (
+                  <p className="mt-3 flex items-start gap-2 rounded-2xl bg-white/8 px-3 py-2 text-xs text-white/80">
+                    <span className="mt-1 size-2.5 shrink-0 rounded-full border-2 border-noche bg-amarillo ring-1 ring-amarillo" />
+                    <span>
+                      Parada de taxis más cercana: <strong className="font-semibold text-white">{cotizacion.parada.nombre}</strong>, a {cotizacion.parada.metros} m · {cotizacion.parada.unidades} taxis
+                    </span>
+                  </p>
+                )}
                 {cotizacion.rutaAproximada && <p className="mt-3 text-xs text-amarillo/90">No pudimos trazar el recorrido calle por calle: la distancia es aproximada.</p>}
               </div>
 

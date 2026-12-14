@@ -30,6 +30,12 @@ const QR = [
 ];
 const insQR = db.prepare("INSERT OR IGNORE INTO qr_puntos (codigo, nombre, tipo, lat, lng) VALUES (?, ?, ?, ?, ?)");
 for (const [c, n, t, la, ln] of QR) insQR.run(c, n, t, la, ln);
+// Las tres plazas de ejemplo no son paradas oficiales: se muestran como punto QR común.
+db.exec("UPDATE qr_puntos SET tipo = 'plaza', nombre = REPLACE(nombre, 'Parada Plaza', 'Plaza') WHERE codigo IN ('PLAZA', 'URQUI', 'MITRE')");
+
+// Paradas oficiales (Anexo 1): son reales; lo sintético es la actividad que se les simula abajo.
+const PARADAS = JSON.parse(readFileSync(path.join(process.cwd(), "src", "config", "paradas.json"), "utf8"));
+for (const p of PARADAS) insQR.run(p.codigo, `Parada ${p.nombre}`, "parada", p.lat, p.lng);
 
 // Focos de demanda: [lat, lng, dispersión en grados, peso, perfil horario]
 const FOCOS = [
@@ -109,7 +115,8 @@ for (let i = 0; i < 2400; i++) {
 }
 
 // Escaneos de QR y las cotizaciones que salen de ellos
-for (const [codigo, , tipo, lat, lng, peso] of QR) {
+const conActividad = [...QR, ...PARADAS.map((p) => [p.codigo, p.nombre, "parada", p.lat, p.lng, (p.unidades / 4) * (0.4 + azar() * 1.2)])];
+for (const [codigo, , tipo, lat, lng, peso] of conActividad) {
   const perfil = tipo === "salud" ? PERFIL.salud : tipo === "transporte" ? PERFIL.terminal : tipo === "educacion" ? PERFIL.estudio : PERFIL.comercial;
   for (let i = 0; i < peso * 38; i++) {
     const hora = elegir(perfil);
