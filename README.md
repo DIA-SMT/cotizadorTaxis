@@ -37,7 +37,7 @@ npm run dev                  # http://localhost:3400
 
 - [ ] Cargar el cuadro tarifario vigente y poner `TAXI_VIGENTE=true` (hoy son valores de prueba y la app lo avisa).
 - [ ] Conectar `src/lib/taxis.ts` al padrón real de Movilidad Urbana (hoy es una tabla local con taxis ficticios). Solo vehículo y estado, sin datos de personas.
-- [ ] Proteger `/panel`, `GET /api/reportes` y `POST /api/qr` con el SSO de Ciudad Digital (hoy están abiertos).
+- [ ] Reemplazar la clave del panel (`PANEL_USUARIO` / `PANEL_CLAVE`, ver `src/proxy.ts`) por el SSO de Ciudad Digital.
 - [ ] OSRM y geocodificador propios (`OSRM_URL`, `GEOCODER_URL`): los públicos son solo para pruebas.
 - [ ] Límite de pedidos por IP en la API.
 - [ ] Pasar de SQLite a Postgres/PostGIS si se despliega en más de una instancia (todo el acceso está en `src/lib/db.ts` y `src/lib/demanda.ts`).
