@@ -35,14 +35,15 @@ type Props = {
   className?: string;
 };
 
-// Taxi visto desde arriba, apuntando al norte: el marcador lo gira según el rumbo del recorrido.
-const AUTO_SVG = `<svg viewBox="0 0 24 40" width="27" height="45" aria-hidden="true">
-  <rect x="1.5" y="9" width="3" height="7" rx="1.5" fill="#030e24"/><rect x="19.5" y="9" width="3" height="7" rx="1.5" fill="#030e24"/>
-  <rect x="1.5" y="25" width="3" height="7" rx="1.5" fill="#030e24"/><rect x="19.5" y="25" width="3" height="7" rx="1.5" fill="#030e24"/>
-  <rect x="3" y="2" width="18" height="36" rx="7" fill="#f4dc00" stroke="#030e24" stroke-width="2"/>
-  <path d="M6.5 13.5c0-2 2.4-3 5.5-3s5.5 1 5.5 3l-1 4h-9z" fill="#030e24"/>
-  <path d="M7.5 27.5h9l.8 3.2c0 1.3-2.3 2-5.3 2s-5.3-.7-5.3-2z" fill="#030e24"/>
-  <rect x="9" y="19.5" width="6" height="5" rx="1" fill="#fff" stroke="#030e24" stroke-width="1"/>
+// Taxi de San Miguel de Tucumán visto desde arriba (blanco, franja a cuadros, cartel amarillo), apuntando al norte: el marcador lo gira según el rumbo del recorrido.
+const AUTO_SVG = `<svg viewBox="0 0 24 40" width="29" height="48" aria-hidden="true">
+  <rect x="1.2" y="9" width="3" height="7" rx="1.5" fill="#111"/><rect x="19.8" y="9" width="3" height="7" rx="1.5" fill="#111"/>
+  <rect x="1.2" y="26" width="3" height="7" rx="1.5" fill="#111"/><rect x="19.8" y="26" width="3" height="7" rx="1.5" fill="#111"/>
+  <rect x="3" y="2" width="18" height="36" rx="7" fill="#fff" stroke="#111" stroke-width="1.6"/>
+  <rect x="3.6" y="8.0" width="1.2" height="2.4" fill="#111"/><rect x="4.8" y="8.0" width="1.2" height="2.4" fill="#f4dc00"/><rect x="3.6" y="10.4" width="1.2" height="2.4" fill="#f4dc00"/><rect x="4.8" y="10.4" width="1.2" height="2.4" fill="#111"/><rect x="3.6" y="12.8" width="1.2" height="2.4" fill="#111"/><rect x="4.8" y="12.8" width="1.2" height="2.4" fill="#f4dc00"/><rect x="3.6" y="15.2" width="1.2" height="2.4" fill="#f4dc00"/><rect x="4.8" y="15.2" width="1.2" height="2.4" fill="#111"/><rect x="3.6" y="17.6" width="1.2" height="2.4" fill="#111"/><rect x="4.8" y="17.6" width="1.2" height="2.4" fill="#f4dc00"/><rect x="3.6" y="20.0" width="1.2" height="2.4" fill="#f4dc00"/><rect x="4.8" y="20.0" width="1.2" height="2.4" fill="#111"/><rect x="3.6" y="22.4" width="1.2" height="2.4" fill="#111"/><rect x="4.8" y="22.4" width="1.2" height="2.4" fill="#f4dc00"/><rect x="3.6" y="24.8" width="1.2" height="2.4" fill="#f4dc00"/><rect x="4.8" y="24.8" width="1.2" height="2.4" fill="#111"/><rect x="3.6" y="27.2" width="1.2" height="2.4" fill="#111"/><rect x="4.8" y="27.2" width="1.2" height="2.4" fill="#f4dc00"/><rect x="3.6" y="29.6" width="1.2" height="2.4" fill="#f4dc00"/><rect x="4.8" y="29.6" width="1.2" height="2.4" fill="#111"/><rect x="18.0" y="8.0" width="1.2" height="2.4" fill="#111"/><rect x="19.2" y="8.0" width="1.2" height="2.4" fill="#f4dc00"/><rect x="18.0" y="10.4" width="1.2" height="2.4" fill="#f4dc00"/><rect x="19.2" y="10.4" width="1.2" height="2.4" fill="#111"/><rect x="18.0" y="12.8" width="1.2" height="2.4" fill="#111"/><rect x="19.2" y="12.8" width="1.2" height="2.4" fill="#f4dc00"/><rect x="18.0" y="15.2" width="1.2" height="2.4" fill="#f4dc00"/><rect x="19.2" y="15.2" width="1.2" height="2.4" fill="#111"/><rect x="18.0" y="17.6" width="1.2" height="2.4" fill="#111"/><rect x="19.2" y="17.6" width="1.2" height="2.4" fill="#f4dc00"/><rect x="18.0" y="20.0" width="1.2" height="2.4" fill="#f4dc00"/><rect x="19.2" y="20.0" width="1.2" height="2.4" fill="#111"/><rect x="18.0" y="22.4" width="1.2" height="2.4" fill="#111"/><rect x="19.2" y="22.4" width="1.2" height="2.4" fill="#f4dc00"/><rect x="18.0" y="24.8" width="1.2" height="2.4" fill="#f4dc00"/><rect x="19.2" y="24.8" width="1.2" height="2.4" fill="#111"/><rect x="18.0" y="27.2" width="1.2" height="2.4" fill="#111"/><rect x="19.2" y="27.2" width="1.2" height="2.4" fill="#f4dc00"/><rect x="18.0" y="29.6" width="1.2" height="2.4" fill="#f4dc00"/><rect x="19.2" y="29.6" width="1.2" height="2.4" fill="#111"/>
+  <path d="M7 14c0-1.9 2.2-2.8 5-2.8s5 .9 5 2.8l-.9 3.6H7.9z" fill="#1c2b3f"/>
+  <path d="M7.9 28h8.2l.7 2.9c0 1.2-2.1 1.8-4.8 1.8s-4.8-.6-4.8-1.8z" fill="#1c2b3f"/>
+  <rect x="8.2" y="20" width="7.6" height="4.6" rx="1.2" fill="#f4dc00" stroke="#111" stroke-width="1"/>
 </svg>`;
 
 const VACIO: GeoJSON.FeatureCollection = { type: "FeatureCollection", features: [] };
