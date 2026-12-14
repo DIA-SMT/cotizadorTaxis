@@ -25,6 +25,18 @@ npm run dev                  # http://localhost:3400
 
 `npm run seed -- --limpiar` borra los datos de demostración (los reales no se tocan).
 
+## Producción (VPS de la Dirección)
+
+Publicado en https://taxi.195-35-42-168.nip.io · app en `/srv/taxi` (usuario `taxi`, PM2 `taxi`, puerto interno 3032, servicio `pm2-taxi`).
+
+```bash
+ssh dia-vps bash /srv/taxi/actual/scripts/desplegar.sh            # desplegar lo último de main
+ssh -t dia-vps bash /srv/taxi/actual/scripts/cargar-clave-ia.sh   # cargar la clave de OpenRouter
+ssh dia-vps grep PANEL_ /srv/taxi/compartido/.env                 # usuario y clave del panel
+```
+
+La configuración (`.env`) y la base de datos viven en `/srv/taxi/compartido` y no se pisan al desplegar.
+
 ## Decisiones
 
 - **La IA no calcula precios.** Interpreta la frase del vecino y redacta la lectura del panel; los importes salen siempre de `src/lib/tarifa.ts` con el cuadro de `src/config/tarifa.ts`.
