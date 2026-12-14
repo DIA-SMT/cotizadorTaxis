@@ -79,7 +79,7 @@ export default function TaxiQR() {
         </span>
         <p className="leading-tight">
           <span className="block text-sm font-semibold text-noche">
-            Taxi <span className="text-azul-fuerte">SMT</span>
+            tax<span className="text-azul-fuerte">IA</span>
           </span>
           <span className="block text-[9px] font-medium uppercase tracking-[0.18em] text-tinta-3">San Miguel de Tucumán</span>
         </p>

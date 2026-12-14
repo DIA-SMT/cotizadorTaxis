@@ -207,7 +207,7 @@ export default function Panel() {
           <Image src="/marca/isotipo-smt-blanco.png" alt="Municipalidad de San Miguel de Tucumán" width={30} height={30} />
           <div className="leading-tight">
             <p className="text-base font-semibold">
-              Taxi <span className="text-amarillo">SMT</span> <span className="font-normal text-niebla">· Panel de demanda</span>
+              tax<span className="text-amarillo">IA</span> <span className="font-normal text-niebla">· Panel de demanda</span>
             </p>
             <p className="text-[10px] font-medium uppercase tracking-[0.18em] text-niebla">Movilidad urbana</p>
           </div>

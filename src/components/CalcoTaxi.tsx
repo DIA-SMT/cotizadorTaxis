@@ -42,7 +42,7 @@ export default function CalcoTaxi() {
             <Image src="/marca/isotipo-smt.png" alt="" width={24} height={24} />
           </span>
           <p className="text-[11pt] font-bold leading-none">
-            Taxi SMT
+            taxIA
             <span className="mt-[0.8mm] block text-[5.5pt] font-semibold uppercase tracking-[0.18em] opacity-70">Municipalidad de San Miguel de Tucumán</span>
           </p>
         </header>

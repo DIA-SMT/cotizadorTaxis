@@ -33,7 +33,7 @@ export async function pedirIA(
       const r = await fetch(OPENROUTER_URL, {
         method: "POST",
         signal: control.signal,
-        headers: { Authorization: `Bearer ${clave}`, "Content-Type": "application/json", "X-Title": "Taxi SMT" },
+        headers: { Authorization: `Bearer ${clave}`, "Content-Type": "application/json", "X-Title": "taxIA" },
         body: JSON.stringify({
           model: modelo,
           reasoning: { effort: "low" },
@@ -44,7 +44,7 @@ export async function pedirIA(
         }),
       });
       if (!r.ok) {
-        console.error(`Taxi SMT IA: ${modelo} respondió ${r.status}.`);
+        console.error(`taxIA IA: ${modelo} respondió ${r.status}.`);
         if (r.status === 401 || r.status === 402) return null;
         continue;
       }
@@ -52,7 +52,7 @@ export async function pedirIA(
       const texto = j.choices?.[0]?.message?.content?.trim();
       if (texto) return texto;
     } catch (e) {
-      console.error(`Taxi SMT IA: ${modelo} no respondió.`, e instanceof Error ? e.message : e);
+      console.error(`taxIA IA: ${modelo} no respondió.`, e instanceof Error ? e.message : e);
       if (control.signal.aborted) return null;
     } finally {
       clearTimeout(reloj);

@@ -6,7 +6,7 @@ const poppins = Poppins({ variable: "--font-poppins", subsets: ["latin"], weight
 const jbmono = JetBrains_Mono({ variable: "--font-jbmono", subsets: ["latin"], weight: ["500", "700"] });
 
 export const metadata: Metadata = {
-  title: "Taxi SMT · ¿Cuánto sale tu viaje?",
+  title: "taxIA · ¿Cuánto sale tu viaje?",
   description: "Cotizador de viajes en taxi de la Municipalidad de San Miguel de Tucumán. Sabé el precio estimado antes de subir.",
 };
 

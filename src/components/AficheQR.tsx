@@ -56,7 +56,7 @@ export default function AficheQR() {
           </span>
           <p className="leading-tight">
             <span className="block text-[20pt] font-bold">
-              Taxi <span className="text-amarillo">SMT</span>
+              tax<span className="text-amarillo">IA</span>
             </span>
             <span className="block text-[8pt] font-medium uppercase tracking-[0.22em] text-white/60">Municipalidad de San Miguel de Tucumán</span>
           </p>

@@ -319,7 +319,7 @@ export default function Cotizador({ qr }: { qr?: string }) {
           </span>
           <span className="leading-tight">
             <span className="block text-sm font-semibold">
-              Taxi <span className="text-amarillo">SMT</span>
+              tax<span className="text-amarillo">IA</span>
             </span>
             <span className="block text-[9px] font-medium uppercase tracking-[0.18em] text-white/60">San Miguel de Tucumán</span>
           </span>

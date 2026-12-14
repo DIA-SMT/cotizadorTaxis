@@ -46,7 +46,7 @@ export default function Acceso() {
           <Image src="/marca/isotipo-smt-blanco.png" alt="" width={34} height={34} />
           <p className="leading-tight">
             <span className="block text-lg font-semibold">
-              Taxi <span className="text-amarillo">SMT</span>
+              tax<span className="text-amarillo">IA</span>
             </span>
             <span className="block text-[10px] font-medium uppercase tracking-[0.2em] text-white/55">Municipalidad de San Miguel de Tucumán</span>
           </p>
@@ -71,7 +71,7 @@ export default function Acceso() {
               <Image src="/marca/isotipo-smt.png" alt="" width={26} height={26} />
             </span>
             <p className="text-base font-semibold text-noche">
-              Taxi <span className="text-azul-fuerte">SMT</span>
+              tax<span className="text-azul-fuerte">IA</span>
             </p>
           </div>
 

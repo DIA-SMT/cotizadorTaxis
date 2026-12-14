@@ -1,4 +1,4 @@
-# Taxi SMT
+# taxIA
 
 Cotizador de viajes en taxi de la Municipalidad de San Miguel de Tucumán: el vecino sabe cuánto sale el viaje **antes de subir**, y Movilidad Urbana ve **dónde y cuándo se pide taxi**.
 
