@@ -56,3 +56,21 @@ CREATE TABLE IF NOT EXISTS reportes (
   demo INTEGER NOT NULL DEFAULT 0
 );
 CREATE INDEX IF NOT EXISTS reportes_licencia ON reportes (licencia);
+
+-- Viajes seguidos con «Seguir mi viaje». Solo el resumen: el recorrido punto por punto
+-- se calcula en el celular del pasajero y nunca llega al servidor.
+CREATE TABLE IF NOT EXISTS viajes (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  ts TEXT NOT NULL,
+  hora INTEGER NOT NULL,
+  dia INTEGER NOT NULL,
+  licencia TEXT,                                   -- solo si entró por el QR del taxi
+  o_lat REAL, o_lng REAL, d_lat REAL, d_lng REAL,  -- redondeados a ~110 m
+  distancia_m INTEGER NOT NULL,
+  espera_s INTEGER NOT NULL,
+  duracion_s INTEGER NOT NULL,
+  huecos INTEGER NOT NULL DEFAULT 0,               -- tramos sin señal de GPS
+  calculado INTEGER NOT NULL,
+  demo INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS viajes_ts ON viajes (ts);

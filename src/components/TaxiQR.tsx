@@ -136,6 +136,14 @@ export default function TaxiQR() {
         <ChevronRight className="size-5 text-amarillo" />
       </Link>
 
+      <Link href={`/viaje?taxi=${numero}`} className="flex items-center justify-between rounded-3xl border border-borde bg-papel px-5 py-4">
+        <span>
+          <span className="block font-semibold text-tinta">Seguir mi viaje</span>
+          <span className="block text-xs text-tinta-2">Controlá con tu GPS cuánto va marcando el reloj</span>
+        </span>
+        <ChevronRight className="size-5 text-azul-fuerte" />
+      </Link>
+
       <section className="rounded-3xl border border-borde bg-papel">
         <button type="button" onClick={() => setAbierto((v) => !v)} aria-expanded={abierto} className="flex w-full items-center justify-between px-5 py-4 text-left">
           <span className="flex items-center gap-3">

@@ -26,6 +26,11 @@ type Props = {
   calor?: GeoJSON.FeatureCollection | null;
   marcasQR?: MarcaQR[];
   paradas?: MarcaParada[];
+  /** Posición en vivo (modo «Seguir mi viaje»): dibuja el taxi ahí y, con `seguir`, centra el mapa. */
+  posicion?: (Coord & { rumbo?: number | null }) | null;
+  seguir?: boolean;
+  /** El taxi que recorre la ruta cotizada. Se apaga cuando la ruta es el rastro de un viaje real. */
+  animarAuto?: boolean;
   onParada?: (codigo: string) => void;
   provisorio?: Coord | null;
   relleno?: Relleno;
@@ -80,7 +85,7 @@ const suscribirCalles = (aviso: () => void) => {
 
 const VACIO: GeoJSON.FeatureCollection = { type: "FeatureCollection", features: [] };
 
-export default function Mapa({ tema = "claro", origen, destino, ruta, calor, marcasQR, paradas, onParada, provisorio, relleno, cursor, onClick, onMarcaQR, className }: Props) {
+export default function Mapa({ tema = "claro", origen, destino, ruta, calor, marcasQR, paradas, onParada, posicion, seguir, animarAuto = true, provisorio, relleno, cursor, onClick, onMarcaQR, className }: Props) {
   const caja = useRef<HTMLDivElement>(null);
   const mapa = useRef<TMapa | null>(null);
   const marcas = useRef<{ origen?: TMarca; destino?: TMarca; provisorio?: TMarca; qr: TMarca[] }>({ qr: [] });
@@ -213,6 +218,7 @@ export default function Mapa({ tema = "claro", origen, destino, ruta, calor, mar
     if (!m || !listo) return;
     (m.getSource("ruta") as GeoJSONSource).setData(ruta ? { type: "Feature", properties: {}, geometry: ruta } : VACIO);
     const r = rellenoRef.current ?? { top: 80, bottom: 80, left: 60, right: 60 };
+    if (seguir) return;
     if (ruta && ruta.coordinates.length > 1) {
       const b = new LngLatBounds();
       for (const c of ruta.coordinates) b.extend(c as [number, number]);
@@ -220,7 +226,34 @@ export default function Mapa({ tema = "claro", origen, destino, ruta, calor, mar
     } else if (origen && !destino) {
       m.easeTo({ center: [origen.lng, origen.lat], zoom: Math.max(m.getZoom(), 14), padding: r, duration: 700 });
     }
-  }, [ruta, origen, destino, listo]);
+  }, [ruta, origen, destino, listo, seguir]);
+
+  // Taxi en la posición real del pasajero.
+  const enVivo = useRef<TMarca | null>(null);
+  useEffect(() => {
+    const m = mapa.current;
+    if (!m || !listo || !posicion) {
+      enVivo.current?.remove();
+      enVivo.current = null;
+      return;
+    }
+    if (!enVivo.current) {
+      const el = document.createElement("div");
+      el.className = "marca-auto";
+      el.innerHTML = AUTO_SVG;
+      enVivo.current = new Marker({ element: el, rotationAlignment: "map" }).setLngLat([posicion.lng, posicion.lat]).addTo(m);
+    }
+    enVivo.current.setLngLat([posicion.lng, posicion.lat]);
+    if (posicion.rumbo != null) enVivo.current.setRotation(posicion.rumbo);
+    if (seguir) m.easeTo({ center: [posicion.lng, posicion.lat], zoom: Math.max(m.getZoom(), 15.5), duration: 800 });
+  }, [posicion, seguir, listo]);
+  useEffect(
+    () => () => {
+      enVivo.current?.remove();
+      enVivo.current = null;
+    },
+    [tema],
+  );
 
   useEffect(() => {
     const m = mapa.current;
@@ -234,7 +267,7 @@ export default function Mapa({ tema = "claro", origen, destino, ruta, calor, mar
   // Un taxi recorre el viaje cotizado, de origen a destino, y vuelve a empezar.
   useEffect(() => {
     const m = mapa.current;
-    if (!m || !listo || !ruta || ruta.coordinates.length < 2) return;
+    if (!m || !listo || !animarAuto || !ruta || ruta.coordinates.length < 2) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const pts = ruta.coordinates as [number, number][];
     const k = Math.cos((pts[0][1] * Math.PI) / 180);
@@ -277,7 +310,7 @@ export default function Mapa({ tema = "claro", origen, destino, ruta, calor, mar
       cancelAnimationFrame(cuadro);
       marca.remove();
     };
-  }, [ruta, listo]);
+  }, [ruta, listo, animarAuto]);
 
   useEffect(() => {
     const m = mapa.current;

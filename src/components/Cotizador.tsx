@@ -6,6 +6,8 @@ import { aWavBase64 } from "@/lib/voz";
 import BotonTema from "./BotonTema";
 import {
   ArrowUpDown,
+  ChevronRight,
+  Timer,
   Mic,
   Square,
   ChevronDown,
@@ -21,6 +23,7 @@ import {
   X,
 } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Cotizacion, Lugar, PuntoQR } from "@/lib/tipos";
 import Mapa from "./Mapa";
@@ -922,6 +925,27 @@ export default function Cotizador({ qr }: { qr?: string }) {
                   ))}
                 </dl>
               )}
+
+              <Link
+                href="/viaje"
+                onClick={() => {
+                  try {
+                    sessionStorage.setItem("taxia-cotizacion", JSON.stringify({ estimado: t.estimado, minimo: t.minimo, maximo: t.maximo, origen: cotizacion.origen.nombre, destino: cotizacion.destino.nombre }));
+                  } catch {
+                    /* sin almacenamiento: el reloj funciona igual, sin la comparación */
+                  }
+                }}
+                className="flex items-center justify-between gap-3 border-t border-white/10 px-5 py-3 text-left hover:bg-white/5"
+              >
+                <span className="flex items-center gap-3">
+                  <Timer className="size-5 shrink-0 text-amarillo" />
+                  <span>
+                    <span className="block text-sm font-semibold">Seguir mi viaje</span>
+                    <span className="block text-[11px] text-white/55">Al subir, controlá con tu GPS cuánto va marcando</span>
+                  </span>
+                </span>
+                <ChevronRight className="size-4 shrink-0 text-white/50" />
+              </Link>
 
               <div className="flex gap-2 border-t border-white/10 p-3">
                 <button

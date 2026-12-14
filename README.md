@@ -67,3 +67,13 @@ El anexo no trae coordenadas: se calcularon cruzando las dos calles en OpenStree
 - La opción principal del cotizador es contarle el viaje a la IA, escrito o hablado (botón del micrófono). El navegador graba hasta 15 segundos, lo pasa a WAV mono de 16 kHz y lo envía a `/api/interpretar` como `{ audio }`; un modelo con entrada de audio (`MODELOS_AUDIO` en `src/lib/ia.ts`) devuelve la transcripción, el origen, el destino y la hora. El audio no se guarda. Cargar origen y destino a mano queda como alternativa.
 - El tema (claro u oscuro) sigue al del dispositivo y se puede cambiar con el botón de la luna o el sol; la elección se recuerda en el navegador. El panel, los afiches y los calcos no cambian de tema.
 - **Nombres de calles**: el botón «Aa» del mapa los muestra u oculta (mismo filtro que CIMBA). Cuando están visibles, se leen desde más lejos y con más contraste que en el estilo original. La elección se recuerda en el navegador.
+
+## Seguir mi viaje (`/viaje`)
+
+Un reloj que corre en el celular del pasajero con su GPS, para controlar cuánto debería marcar el taxímetro. Se entra desde la tarjeta de una cotización o desde el QR del taxi (`/viaje?taxi=LICENCIA`).
+
+- **Cálculo** (`src/lib/reloj.ts`): bajada + fichas por los metros recorridos + minutos de espera (auto detenido o a menos de 5 km/h), con recargo nocturno. Los valores salen de `/api/tarifa`, es decir del mismo cuadro tarifario que la cotización.
+- **Al llegar**: muestra el total, lo compara con lo cobrado (tolerancia del 15 % por el error del GPS) y, si hay licencia, permite enviar el reporte anónimo.
+- **Privacidad**: el recorrido punto por punto no sale del teléfono. Al terminar se guarda solo un resumen en la tabla `viajes` (distancia, espera, duración, importe y los extremos redondeados a ~110 m).
+- **Límites**: es una web, así que la pantalla tiene que quedar abierta; si se bloquea el celular o se cambia de app, ese tramo se estima en línea recta × 1,3 y se avisa. No es un taxímetro homologado.
+- **Pendiente**: la regla de espera (`REGLAS` en `reloj.ts` y `esperaPorMinuto` en la tarifa) es provisoria hasta tener el cuadro tarifario oficial. El panel todavía no muestra la tabla `viajes`.
