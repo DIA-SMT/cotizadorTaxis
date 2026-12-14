@@ -9,6 +9,7 @@ Cotizador de viajes en taxi de la Municipalidad de San Miguel de Tucumán: el ve
 | `/` | Vecinos | Cotizador con mapa. Se puede escribir el viaje con palabras propias ("de la terminal al Padilla a las 23"), buscar direcciones, tocar el mapa o usar el GPS. |
 | `/q/CODIGO` | Vecinos | Lo que abre un **QR pegado en la calle**: el origen ya viene puesto y se ven precios a los destinos típicos desde ahí. |
 | `/t/LICENCIA` | Pasajeros | Lo que abre el **QR pegado dentro del taxi**: muestra si el vehículo está habilitado (licencia, patente, vigencia) y permite comparar lo que cobraron con el precio estimado y enviar un reporte anónimo. |
+| `/acceso` | Municipio | Ingreso al panel con mail y contraseña (`PANEL_USUARIO` / `PANEL_CLAVE`). |
 | `/panel` | Municipio | **Mapa de calor** de demanda (dónde piden, a dónde van, escaneos), franjas horarias, corredores, ranking de QR, alta de puntos y lectura con IA. |
 | `/panel/qr/CODIGO` | Municipio | Afiche A4 imprimible con el QR del punto. |
 | `/panel/taxi/LICENCIA` | Municipio | Calco de 10 × 14 cm con el QR del taxi. |
@@ -32,7 +33,7 @@ Publicado en https://taxi.195-35-42-168.nip.io · app en `/srv/taxi` (usuario `t
 ```bash
 ssh dia-vps bash /srv/taxi/actual/scripts/desplegar.sh            # desplegar lo último de main
 ssh -t dia-vps bash /srv/taxi/actual/scripts/cargar-clave-ia.sh   # cargar la clave de OpenRouter
-ssh dia-vps grep PANEL_ /srv/taxi/compartido/.env                 # usuario y clave del panel
+ssh dia-vps grep PANEL_ /srv/taxi/compartido/.env                 # mail y contraseña del panel
 ```
 
 La configuración (`.env`) y la base de datos viven en `/srv/taxi/compartido` y no se pisan al desplegar.
@@ -49,7 +50,7 @@ La configuración (`.env`) y la base de datos viven en `/srv/taxi/compartido` y 
 
 - [ ] Cargar el cuadro tarifario vigente y poner `TAXI_VIGENTE=true` (hoy son valores de prueba y la app lo avisa).
 - [ ] Conectar `src/lib/taxis.ts` al padrón real de Movilidad Urbana (hoy es una tabla local con taxis ficticios). Solo vehículo y estado, sin datos de personas.
-- [ ] Reemplazar la clave del panel (`PANEL_USUARIO` / `PANEL_CLAVE`, ver `src/proxy.ts`) por el SSO de Ciudad Digital.
+- [ ] Reemplazar la cuenta única del panel (`PANEL_USUARIO` / `PANEL_CLAVE`, ver `src/lib/sesion.ts`) por el SSO de Ciudad Digital, y mientras tanto usar una contraseña fuerte.
 - [ ] OSRM y geocodificador propios (`OSRM_URL`, `GEOCODER_URL`): los públicos son solo para pruebas.
 - [ ] Límite de pedidos por IP en la API.
 - [ ] Pasar de SQLite a Postgres/PostGIS si se despliega en más de una instancia (todo el acceso está en `src/lib/db.ts` y `src/lib/demanda.ts`).

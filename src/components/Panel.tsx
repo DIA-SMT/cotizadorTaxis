@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, ExternalLink, Loader2, Plus, Printer, QrCode, Sparkles, X } from "lucide-react";
+import { ArrowRight, ExternalLink, Loader2, LogOut, Plus, Printer, QrCode, Sparkles, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -115,6 +115,20 @@ export default function Panel() {
   const [nombre, setNombre] = useState("");
   const [guardando, setGuardando] = useState(false);
   const [reportes, setReportes] = useState<Reportes | null>(null);
+  const [usuario, setUsuario] = useState<string | null>(null);
+
+  useEffect(() => {
+    fetch("/api/sesion")
+      .then((r) => r.json())
+      .then((j: { usuario: string | null }) => setUsuario(j.usuario))
+      .catch(() => {});
+  }, []);
+
+  const salir = async () => {
+    await fetch("/api/sesion", { method: "DELETE" }).catch(() => {});
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- recarga completa a propósito
+    window.location.href = "/acceso";
+  };
   const [ia, setIa] = useState<{ estado: "inicial" | "cargando" | "listo" | "error"; hallazgos?: string[]; mensaje?: string }>({ estado: "inicial" });
 
   const consulta = `capa=${capa}&dias=${dias}&desde=${FRANJAS[franja].desde}&hasta=${FRANJAS[franja].hasta}`;
@@ -125,7 +139,12 @@ export default function Panel() {
   useEffect(() => {
     let vivo = true;
     fetch(`/api/demanda?${consulta}`)
-      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then((r) => {
+        // Recarga completa a propósito: cambia la sesión y no debe quedar nada del panel en memoria.
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+        if (r.status === 401) window.location.href = "/acceso?volver=/panel";
+        return r.ok ? r.json() : Promise.reject();
+      })
       .then((j: Resumen) => {
         if (!vivo) return;
         setDatos(j);
@@ -193,9 +212,17 @@ export default function Panel() {
             <p className="text-[10px] font-medium uppercase tracking-[0.18em] text-niebla">Movilidad urbana</p>
           </div>
         </div>
-        <Link href="/" className="inline-flex items-center gap-1.5 rounded-full bg-white/8 px-3.5 py-1.5 text-xs font-semibold hover:bg-white/14">
-          Ver cotizador <ExternalLink className="size-3.5" />
-        </Link>
+        <div className="flex items-center gap-2">
+          {usuario && <span className="hidden text-xs text-niebla sm:inline">{usuario}</span>}
+          <Link href="/" className="inline-flex items-center gap-1.5 rounded-full bg-white/8 px-3.5 py-1.5 text-xs font-semibold hover:bg-white/14">
+            Ver cotizador <ExternalLink className="size-3.5" />
+          </Link>
+          {usuario && (
+            <button type="button" onClick={salir} className="inline-flex items-center gap-1.5 rounded-full bg-white/8 px-3.5 py-1.5 text-xs font-semibold hover:bg-white/14">
+              Salir <LogOut className="size-3.5" />
+            </button>
+          )}
+        </div>
       </header>
 
       {datos?.hayDemo && (
